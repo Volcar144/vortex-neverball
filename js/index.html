@@ -20,14 +20,12 @@ General Public License for more details.
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <link rel="icon" href="favicon.svg">
-  <link rel="manifest" href="neverball.webmanifest">
-  <link rel="preload" href="packages/available-packages.txt" as="fetch">
 
   <title>Neverball</title>
 
   <meta name="description" content="Play Neverball in the browser. Tilt the floor to roll a ball through an obstacle course before time runs out.">
 
-  <meta property="og:image" content="https://play.neverball.org/screenshot2.png">
+  <meta property="og:image" content="anim.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
 
@@ -588,11 +586,11 @@ General Public License for more details.
         align-items: stretch;
         text-align: center;
       }
-      
+
       .update-toast__buttons {
         width: 100%;
       }
-      
+
       .update-toast__buttons .neverball-button {
         flex: 1;
         justify-content: center;
@@ -600,6 +598,17 @@ General Public License for more details.
         padding: 0.8rem 0.4rem;
         font-size: 1.2rem;
       }
+    }
+    body.in-game { overflow: hidden; background: #101923; }
+    body.in-game .container > :not(#canvas-wrapper) { display: none; }
+    body.in-game #canvas-wrapper {
+      position: fixed;
+      inset: 0;
+      width: min(100vw, calc(100dvh * 16 / 9));
+      height: min(100dvh, calc(100vw * 9 / 16));
+      max-width: none;
+      max-height: none;
+      margin: auto;
     }
   </style>
 </head>
@@ -619,7 +628,7 @@ General Public License for more details.
         <!-- <img id="screenshot" alt="Screenshot of the Neverball title screen." width="320" height="180" src="screenshot.png"> -->
 
         <div id="screenshot" class="is-suspended:hidden">
-          <video src="anim.mp4" poster="anim.jpg" width="640" height="360" loop muted autoplay playsinline></video>
+          <img src="anim.jpg" alt="Neverball course" width="640" height="360" style="max-width:100%;height:auto">
         </div>
 
         <p class="is-installed:hidden">Play Neverball in your browser!</p>
@@ -753,17 +762,17 @@ General Public License for more details.
       <p>
         <span id="version-indicator"></span><span class="in-app:hidden">This version of Neverball is built with <a href="https://emscripten.org/">Emscripten</a> and <a href="https://github.com/ptitSeb/gl4es">gl4es</a>.
 
-        You have the freedom to run, study, modify, and distribute Neverball and its modified versions. Grab the source code here: <a href="./neverball-source.zip" download="neverball-source.zip">neverball-source.zip</a></span>
+        You have the freedom to run, study, modify, and distribute Neverball and its modified versions. Grab the source code here: <a href="https://github.com/Volcar144/vortex-neverball">Arcade edition source</a></span>
       </p>
     </div>
   </main>
 
+  <script src="neverball.js"></script>
   <script>
     'use strict';
 
-    const PACKAGE_BASE_URL = 'packages/';
 
-    var Neverball = {
+    var Neverball = window.Neverball = {
       EVENT_BACK: -1,
       EVENT_PAUSE: 0,
 
@@ -798,19 +807,10 @@ General Public License for more details.
           }
 
           try {
-            if (window.localStorage.getItem('isAppInstalled') !== '1') {
-              // This is our first run. Do preparation now and note that we did.
-              if (navigator.storage && navigator.storage.persist) {
-                await navigator.storage.persist();
-              }
-
-              await Neverball.prepareApp();
-
-              window.localStorage.setItem('isAppInstalled', '1');
-            }
-
+            if (!Neverball._module) await Neverball.prepareApp();
             Neverball.run();
           } catch (error) {
+            this.disabled = false;
             Neverball.setStatusText(error.message);
           }
         },
@@ -1067,7 +1067,7 @@ General Public License for more details.
         let addonNames = [];
 
         try {
-          addonNames = FS.readdir('/neverball').filter(filename => 
+          addonNames = FS.readdir('/neverball').filter(filename =>
             filename.endsWith('.zip') || filename.endsWith('.pk3')
           );
         } catch (e) {
@@ -1136,104 +1136,6 @@ General Public License for more details.
         this._addonList.replaceChildren(fragment);
       },
 
-      readInstalledPackages: function () {
-        if (!this._module) {
-          throw Error('Missing module');
-        }
-
-        const FS = this._module.FS;
-
-        let installedPackages = '';
-
-        try {
-          installedPackages = FS.readFile('/neverball/Downloads/installed-packages.txt', {encoding: 'utf8'});
-        } catch (e) {
-          // Doesn't matter.
-        }
-
-        return installedPackages;
-      },
-
-      loadAvailablePackages: async function () {
-        // Pass options to make link rel="preload" work in Firefox, Chrome.
-        const response = await fetch(PACKAGE_BASE_URL + 'available-packages.txt', {mode: 'cors'});
-
-        return await response.text();
-      },
-
-      installPackage: async function (packageId, progressCallback = null) {
-        if (!this._module) {
-          throw Error('Module missing');
-        }
-
-        const FS = this._module.FS;
-
-        const pattern = new RegExp('package ' + packageId + '\n');
-
-        if (pattern.test(Neverball.installedPackages)) {
-          // Already installed.
-          console.log('Package ' + packageId + ' is already installed, skipping.');
-          return;
-        }
-
-        const matches = Neverball.availablePackages.match('package ' + packageId + '\nfilename (.*)\nsize (.*)\n');
-
-        if (matches) {
-          const filename = matches[1];
-          const fileSize = parseInt(matches[2]);
-          const response = await fetch(PACKAGE_BASE_URL + filename);
-
-          if (!response.ok) {
-            return;
-          }
-
-          if (progressCallback) {
-            progressCallback(-fileSize);
-          }
-
-          // Download progress cludge.
-
-          const reader = response.body.getReader();
-          const stream = new ReadableStream({
-            start: function (controller) {
-              const processChunk = async () => {
-                // Read chunk from the reader, count bytes, pass chunk along.
-
-                const { done, value } = await reader.read();
-
-                if (done) {
-                  controller.close();
-                  return;
-                }
-
-                if (progressCallback) {
-                  progressCallback(value.length);
-                }
-
-                controller.enqueue(value);
-
-                processChunk();
-              };
-
-              processChunk();
-            },
-          });
-
-          // Consume the stream and write result to FS.
-
-          const arrayBuffer = await (new Response(stream)).arrayBuffer();
-          const byteArray = new Uint8Array(arrayBuffer);
-
-          if (!FS.analyzePath('/neverball/Downloads').exists) {
-            Neverball.mkdir_p('/neverball/Downloads');
-          }
-
-          FS.writeFile('/neverball/Downloads/' + filename, byteArray);
-
-          Neverball.installedPackages = 'package ' + packageId + '\nfilename ' + filename + '\n' + Neverball.installedPackages;
-        }
-      },
-
       setProgress: function (value) {
         this._progressBar?.classList.remove('hidden');
         this._progressBar?.style.setProperty('--value', value);
@@ -1265,24 +1167,14 @@ General Public License for more details.
           throw Error('Missing module');
         }
 
-        Neverball.installedPackages = Neverball.readInstalledPackages();
-
-        try {
-          Neverball.availablePackages = await Neverball.loadAvailablePackages();
-        } catch (error) {
-          // Don't throw here, maybe we're just offline.
-          console.log('Could not load available package list: ' + error.message);
-          return;
-        }
-
-        await Promise.allSettled([
-          // Neverball.installPackage('base-neverball', showProgress),
-          Neverball.installPackage('set-easy', Neverball.showProgress),
-          Neverball.installPackage('course-putt', Neverball.showProgress),
-        ]);
-
-        this._module.FS.writeFile('/neverball/Downloads/installed-packages.txt', Neverball.installedPackages);
-
+        const fs = this._module.FS;
+        await Promise.all(['easy', 'medium', 'hard'].map(async difficulty => {
+          const name = 'set-' + difficulty;
+          const response = await fetch('./' + name + '.zip');
+          if (!response.ok) throw new Error('Unable to load ' + name);
+          fs.writeFile('/data/' + name + '.zip', new Uint8Array(await response.arrayBuffer()));
+        }));
+        fs.writeFile('/data/sets.txt', 'set-easy.txt\nset-medium.txt\nset-hard.txt\n');
         this.setProgress(1.0);
       },
 
@@ -1397,6 +1289,7 @@ General Public License for more details.
         document.body.classList.add('in-game');
 
         this._module.callMain(this.arguments);
+        this._canvas.focus();
 
         if (!this.getFullscreenElement() && (this.isSmallViewport() || this._fullscreenCheckbox.checked)) {
           this.requestFullscreen();
@@ -1447,13 +1340,15 @@ General Public License for more details.
 
         // Create the user folder and mount IndexedDB on it.
         FS.mkdir('/neverball');
+        if (!window.indexedDB) return;
         FS.mount(this._module.IDBFS, {autoPersist: true}, '/neverball');
 
         // Load persisted filesystem.
         return new Promise((resolve, reject) => {
           FS.syncfs(true, (err) => {
             if (err) {
-              reject(err);
+              FS.unmount('/neverball');
+              resolve();
             } else {
               resolve();
             }
@@ -1752,40 +1647,16 @@ General Public License for more details.
         this._syncAudioMusicProperties();
       },
 
-      initLinks: function () {
-        // Get a Neverball "link" from the query string.
-
-        const params = new URLSearchParams(window.location.search);
-
-        if (params.has('link')) {
-          this.arguments.push('--link');
-          this.arguments.push(params.get('link'));
-
-          // Remove it from the query string.
-
-          //params.delete('link');
-          //window.history.replaceState(null, null, window.location.pathname + (params.size ? '?' + params.toString() : ''));
-
-          this._runButton.textContent = 'Open In-Game Link';
-        }
-      },
-
-      initInstalledState: function () {
-        if (window.localStorage.getItem('isAppInstalled') === '1' || ('serviceWorker' in navigator && navigator.serviceWorker.controller)) {
-          document.body.classList.add('is-installed');
-        }
-      },
-
       initPage: function () {
-        const launchInFullscreen = (window.localStorage.getItem('launchInFullscreen') === '1');
+        const launchInFullscreen = (window.localStorage.getItem('neverball.fullscreen') === '1');
 
-        this.initInstalledState();
-        this.initLinks();
-        this.initBackButton();
+
+
+        if (window === window.top) this.initBackButton();
 
         this._fullscreenCheckbox.checked = launchInFullscreen;
         this._fullscreenCheckbox.addEventListener('change', event => {
-          window.localStorage.setItem('launchInFullscreen', event.target.checked ? '1' : '0');
+          window.localStorage.setItem('neverball.fullscreen', event.target.checked ? '1' : '0');
         });
 
         this._runButton.addEventListener('click', this.events.runButtonClick);
@@ -1838,7 +1709,7 @@ General Public License for more details.
         window.addEventListener('mousemove', discardBuggyMove, true);
         window.addEventListener('pointermove', discardBuggyMove, true);
 
-        this.updateVersionText();
+
       },
 
     initRuntime: async function (createEmscriptenModule) {
@@ -1849,7 +1720,15 @@ General Public License for more details.
 
         /* We use MODULARIZE=1, so this is passed to the factory function rather than defined as a global `Module`. */
 
+        const parts = await Promise.all([1, 2, 3].map(async number => {
+          const response = await fetch('./base-' + number + '.data');
+          if (!response.ok) throw new Error('Unable to load the base game');
+          return response.arrayBuffer();
+        }));
+        const base = await new Blob(parts).arrayBuffer();
         const config = {
+          locateFile: name => new URL(name, document.baseURI).href,
+          getPreloadedPackage: () => base,
           print: function (text) {
             if (arguments.length > 1) {
               text = Array.prototype.slice.call(arguments).join(' ');
@@ -1935,126 +1814,24 @@ General Public License for more details.
           this.refreshReplays();
           this.refreshAddons();
         } catch (error) {
-          this.setStatusText(error.message);
+          this._module = null;
+          throw error;
         }
-      },
-
-      prepareLauncher: async function () {
-        if (window.localStorage.getItem('isAppInstalled') === '1') {
-          // This is not our first run. Do preparation early to show replays, etc.
-          await this.prepareApp();
-        } else {
-          // this.setStatusText('First time?');
-        }
-
-        this._runButton.disabled = false;
       },
 
       prepareApp: async function () {
-        this.setProgress(0.0);
-
-        this.setStatusText('Preparing runtime...');
-
-        if ('serviceWorker' in navigator) {
-          const registration = await navigator.serviceWorker.register('./service-worker.js', {
-            updateViaCache: 'none',
-          });
-
-          this.updateVersionText();
-
-          if (registration.waiting) {
-            this.showUpdatePrompt(registration.waiting);
-          }
-
-          registration.addEventListener('updatefound', () => {
-            const newWorker = registration.installing;
-            if (newWorker) {
-              newWorker.addEventListener('statechange', () => {
-                if (newWorker.state === 'installed') {
-                  if (navigator.serviceWorker.controller) {
-                    this.showUpdatePrompt(newWorker);
-                  }
-                }
-              });
-            }
-          });
-
-          let refreshing = false;
-          const hadController = Boolean(navigator.serviceWorker.controller);
-
-          // Only reload when replacing an active worker on version updates.
-          // On first run, acquiring a controller via clients.claim() must not
-          // trigger an unexpected reload while the game is launching.
-          navigator.serviceWorker.addEventListener('controllerchange', () => {
-            if (hadController && !refreshing) {
-              refreshing = true;
-              window.location.reload();
-            }
-          });
-        }
-
-        await Neverball.initRuntime(Neverball_createEmscriptenModule);
-
-        this.setStatusText('Ready to play. Good luck!');
-      },
-
-      showUpdatePrompt: function (worker) {
-        const toast = document.getElementById('update-toast');
-        const btn = document.getElementById('update-button');
-        const dismissBtn = document.getElementById('dismiss-button');
-        if (toast && btn) {
-          btn.onclick = () => {
-            worker.postMessage({ type: 'SKIP_WAITING' });
-          };
-          toast.classList.add('show');
-        }
-        if (toast && dismissBtn) {
-          dismissBtn.onclick = () => {
-            toast.classList.remove('show');
-          };
-        }
-      },
-
-      updateVersionText: function () {
-        if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
-          const messageChannel = new MessageChannel();
-          messageChannel.port1.onmessage = (event) => {
-            const versionStr = event.data.version;
-            const parts = versionStr.split('-');
-            const timestamp = parseInt(parts[parts.length - 1], 10);
-            if (!isNaN(timestamp)) {
-              const date = new Date(timestamp * 1000);
-              const pad = (num) => String(num).padStart(2, '0');
-              const yyyy = date.getUTCFullYear();
-              const mm = pad(date.getUTCMonth() + 1);
-              const dd = pad(date.getUTCDate());
-              const hh = pad(date.getUTCHours());
-              const min = pad(date.getUTCMinutes());
-              const ss = pad(date.getUTCSeconds());
-              const dateString = `${yyyy}-${mm}-${dd} ${hh}:${min}:${ss} UTC`;
-              const indicator = document.getElementById('version-indicator');
-              if (indicator) {
-                indicator.textContent = 'You are running Neverball build ' + dateString + '. ';
-              }
-            }
-          };
-          navigator.serviceWorker.controller.postMessage({ type: 'GET_VERSION' }, [messageChannel.port2]);
-        }
+        this.setStatusText('Loading the courses…');
+        await this.initRuntime(Neverball_createEmscriptenModule);
+        this.setStatusText('');
       },
     };
 
     Neverball.initPage();
+    Neverball._runButton.disabled = false;
   </script>
 
-  <script async src="neverball.js" onload="Neverball.prepareLauncher();"></script>
 
-  <div id="update-toast" class="update-toast">
-    <span class="update-toast__text">A new version is available!</span>
-    <div class="update-toast__buttons">
-      <button id="update-button" class="neverball-button update-button-focused">Update & Refresh</button>
-      <button id="dismiss-button" class="neverball-button update-button-secondary">Not Now</button>
-    </div>
-  </div>
+
 </body>
 
 </html>

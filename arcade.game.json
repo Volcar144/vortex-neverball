@@ -1,0 +1,17 @@
+{
+  "slug": "neverball",
+  "title": "Neverball",
+  "summary": "Tilt the floor to roll a marble through 75 obstacle courses. Collect enough coins to unlock the goal and reach it before time runs out.",
+  "genres": ["Arcade", "Puzzle"],
+  "tags": ["Single player", "Physics", "Time trial"],
+  "input": "Keyboard, mouse, gamepad and touch",
+  "releaseDate": "2026-12-04",
+  "buildDir": "web-export",
+  "entry": "index.html",
+  "mediaDir": "arcade-art",
+  "cover": "cover.jpg",
+  "coverAlt": "A striped marble rolls past gold coins on a purple platform suspended above green hills.",
+  "controls": [["Tilt the floor", "Arrow keys or mouse movement"], ["Rotate camera", "Left or right mouse button"], ["Pause", "Escape"]],
+  "touchControls": [["Tilt the floor", "Drag with one thumb"], ["Rotate camera", "Drag with your second thumb"]],
+  "launchTest": {"ready": "#run-button:enabled", "start": "#run-button", "started": "body.in-game #canvas"}
+}
