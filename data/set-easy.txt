@@ -1,0 +1,32 @@
+version 2
+name Neverball Easy
+desc Difficulty: Beginner through Intermediate\\25 levels with a smooth learning curve.\Read level introductions for gameplay tips.\ \
+id easy
+shot shot-easy/easy.jpg
+time_hs 36000 60000 180000
+coin_hs 1800 1200 0
+level map-easy/easy.sol
+level map-easy/peasy.sol
+level map-easy/coins.sol
+level map-easy/fence.sol
+level map-easy/groundbreak.sol
+level map-easy/goals.sol
+level map-easy/goslow.sol
+level map-easy/slightcurve.sol
+level map-easy/slalom.sol
+level map-easy/lollipop.sol
+level map-easy/bumper.sol
+level map-easy/hole.sol
+level map-easy/speedbumps.sol
+level map-easy/roundlaby.sol
+level map-easy/thwomp2.sol
+level map-easy/easyhalfpipe.sol
+level map-easy/roundcoins.sol
+level map-easy/corners.sol
+level map-easy/greed.sol
+level map-easy/wakka.sol
+level map-easy/maze.sol
+level map-easy/curved.sol
+level map-easy/mover.sol
+level map-easy/bumps.sol
+level map-easy/mazebump.sol

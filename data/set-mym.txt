@@ -1,0 +1,32 @@
+version 2
+name Tour de force
+desc Difficulty: Expert through Insane\\25 levels with even greater challenge.\Author: Mehdi Yousfi-Monod (mym)\ \
+id mym
+shot shot-mym/turn.jpg
+time_hs 96000 108000 360000
+coin_hs 2200 2000 0
+level map-mym/descent.sol
+level map-mym/dance1.sol
+level map-mym/drive1.sol
+level map-mym/scrambling.sol
+level map-mym/earthquake.sol
+level map-mym/glasstower.sol
+level map-mym/trust.sol
+level map-mym/loop1.sol
+level map-mym/maze1.sol
+level map-mym/snow.sol
+level map-mym/circuit1.sol
+level map-mym/comeback.sol
+level map-mym/maze2.sol
+level map-mym/circuit2.sol
+level map-mym/ghosts.sol
+level map-mym/turn.sol
+level map-mym/assault.sol
+level map-mym/narrow.sol
+level map-mym/loop2.sol
+level map-mym/up.sol
+level map-mym/drive2.sol
+level map-mym/running.sol
+level map-mym/climb.sol
+level map-mym/hard.sol
+level map-mym/dance2.sol

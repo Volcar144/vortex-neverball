@@ -1,0 +1,32 @@
+version 2
+name Neverball Medium
+desc Difficulty: Beginner through Expert\\25 levels which provide a balanced\challenge for players. Try to claim\some of the records provided.\
+id medium
+shot shot-medium/locks.jpg
+time_hs 60000 90000 180000
+coin_hs 1500 1000 0
+level map-medium/locks.sol
+level map-medium/multicurves.sol
+level map-medium/accordian.sol
+level map-medium/zigzag.sol
+level map-medium/roundfloors.sol
+level map-medium/four.sol
+level map-medium/hardrise.sol
+level map-medium/easytele.sol
+level map-medium/cross.sol
+level map-medium/sparselines.sol
+level map-medium/qbert.sol
+level map-medium/stairs.sol
+level map-medium/drops.sol
+level map-medium/telemaze.sol
+level map-medium/learngrow.sol
+level map-medium/spiraldn.sol
+level map-medium/timer.sol
+level map-medium/spiralup.sol
+level map-medium/angle.sol
+level map-medium/coneskeleton.sol
+level map-medium/rampdn.sol
+level map-medium/islands.sol
+level map-medium/plinko.sol
+level map-medium/title.sol
+level map-medium/woodmaze.sol

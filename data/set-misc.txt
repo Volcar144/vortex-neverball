@@ -1,0 +1,31 @@
+version 2
+name Neverball Misc
+desc Unsorted levels\For testing purposes\\\\
+id misc
+shot shot-misc/billiard.png
+level map-misc/billiard.sol
+level map-misc/checkers.sol
+level map-misc/ocean.sol
+level map-misc/grow_demo.sol
+level map-misc/stairs.sol
+level map-misc/elevator.sol
+level map-misc/bigball-old.sol
+level map-misc/thwomp1.sol
+level map-misc/bounce.sol
+level map-misc/bounce2.sol
+level map-misc/freefall-old.sol
+level map-misc/groweasy.sol
+level map-misc/blockers.sol
+level map-misc/texture-debug.sol
+level map-misc/timer-test.sol
+level map-misc/edge-test.sol
+level map-misc/centrifuge.sol
+level map-misc/timer-test_2.sol
+level map-misc/timer_offset_bug.sol
+level map-misc/clocks.sol
+level map-misc/switches.sol
+level map-misc/rotation.sol
+level map-misc/rotation2.sol
+level map-misc/hierarchical_paths_bug.sol
+level map-misc/invisible_face2.sol
+level map-misc/cube.sol

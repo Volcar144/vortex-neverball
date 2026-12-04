@@ -1,0 +1,32 @@
+version 2
+name Neverball Hard
+desc Difficulty: Intermediate through Expert\\25 levels with more of a challenge for\the experienced player. Try to claim\Best Times, Most Coins, and Fast Unlock records.\
+id hard
+shot shot-hard/grid.jpg
+time_hs 72000 90000 180000
+coin_hs 1700 1400 0
+level map-hard/grid.sol
+level map-hard/risers.sol
+level map-hard/curbs.sol
+level map-hard/hump.sol
+level map-hard/pyramid.sol
+level map-hard/rampup.sol
+level map-hard/check.sol
+level map-hard/tilt.sol
+level map-hard/sync.sol
+level map-hard/nostairs.sol
+level map-hard/frogger.sol
+level map-hard/quads.sol
+level map-hard/teleport.sol
+level map-hard/gaps.sol
+level map-hard/hallways.sol
+level map-hard/spiralin.sol
+level map-hard/spread.sol
+level map-hard/invis.sol
+level map-hard/ring.sol
+level map-hard/flip.sol
+level map-hard/movers.sol
+level map-hard/pipe.sol
+level map-hard/paths.sol
+level map-hard/poker.sol
+level map-hard/airways.sol
